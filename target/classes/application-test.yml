@@ -1,0 +1,25 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1;MODE=PostgreSQL
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.H2Dialect
+
+  data:
+    redis:
+      host: localhost
+      port: 6370   # embedded Redis test port
+
+app:
+  redis:
+    bot-count-max: 100
+    bot-cooldown-ttl-minutes: 10
+    notification-cooldown-ttl-minutes: 15
+    comment-max-depth: 20

@@ -1,0 +1,46 @@
+version: '3.9'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: grid07-postgres
+    environment:
+      POSTGRES_DB: grid07db
+      POSTGRES_USER: grid07user
+      POSTGRES_PASSWORD: grid07pass
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U grid07user -d grid07db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - grid07-net
+
+  redis:
+    image: redis:7-alpine
+    container_name: grid07-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    command: redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - grid07-net
+
+volumes:
+  postgres_data:
+  redis_data:
+
+networks:
+  grid07-net:
+    driver: bridge
